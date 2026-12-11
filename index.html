@@ -1,0 +1,788 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agenda de Dezembro</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #f4f2ec;
+      color: #203b32;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    main {
+      max-width: 1280px;
+      margin: auto;
+      padding: 28px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      font-family: Georgia, serif;
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: normal;
+      margin: 8px 0;
+    }
+
+    h2 {
+      font-family: Georgia, serif;
+      font-weight: normal;
+      margin: 0 0 18px;
+      font-size: 28px;
+    }
+
+    p {
+      line-height: 1.5;
+    }
+
+    .subtitulo {
+      color: #68786d;
+      margin: 0;
+    }
+
+    .identificacao {
+      background: #fffefa;
+      padding: 16px;
+      border: 1px solid #d6dcd2;
+      border-radius: 12px;
+      min-width: 230px;
+    }
+
+    .identificacao label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    select {
+      width: 100%;
+      padding: 9px;
+      border: 1px solid #b9c8bc;
+      border-radius: 6px;
+      background: white;
+      color: #203b32;
+      font-family: inherit;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .painel {
+      background: #fffefa;
+      padding: 24px;
+      border: 1px solid #d6dcd2;
+      border-radius: 18px;
+      box-shadow: 0 8px 30px #203b3209;
+    }
+
+    .legenda {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      margin-bottom: 20px;
+      font-size: 13px;
+    }
+
+    .legenda-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ponto {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .sim {
+      background: #43835c;
+    }
+
+    .nao {
+      background: #c46b65;
+    }
+
+    .talvez {
+      background: #e5b655;
+    }
+
+    .pendente {
+      background: #cdd2ce;
+    }
+
+    .calendario {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .semana {
+      text-align: center;
+      padding-bottom: 10px;
+      color: #68786d;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .dia {
+      border: 1px solid #dce3da;
+      background: #ffffff;
+      border-radius: 12px;
+      min-width: 0;
+      min-height: 160px;
+      aspect-ratio: 1 / 1;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: background 0.2s, border 0.2s;
+    }
+
+    .dia:hover {
+      border-color: #789983;
+    }
+
+    .dia.parcial {
+      background: #ecf4eb;
+      border-color: #b3d0b3;
+    }
+
+    .dia.confirmado {
+      background: #cce5ce;
+      border: 2px solid #43835c;
+    }
+
+    .cabecalho-dia {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+    }
+
+    .numero {
+      font-family: Georgia, serif;
+      font-size: 25px;
+    }
+
+    .contagem {
+      font-size: 11px;
+      color: #52725d;
+    }
+
+    .respostas {
+      display: grid;
+      gap: 5px;
+    }
+
+    .resposta {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+    }
+
+    .iniciais {
+      display: none;
+    }
+
+    .voto {
+      width: 100%;
+      margin-top: auto;
+      position: relative;
+    }
+
+    .voto select {
+      font-size: 12px;
+      padding: 6px;
+    }
+
+    .voto select:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    .voto-mobile {
+      display: none;
+    }
+
+    .legenda-nomes {
+      display: none;
+    }
+
+    .resultado {
+      margin-top: 20px;
+      background: #fffefa;
+      border: 1px solid #d6dcd2;
+      border-radius: 12px;
+      padding: 22px;
+    }
+
+    .resultado p {
+      margin-bottom: 0;
+      color: #526b5d;
+    }
+
+    @media (max-width: 900px) {
+      main {
+        padding: 14px;
+      }
+
+      .painel {
+        padding: 10px;
+      }
+
+      .calendario {
+        gap: 4px;
+      }
+
+      .dia {
+        min-height: 82px;
+        padding: 4px;
+        gap: 5px;
+        border-radius: 7px;
+      }
+
+      .numero {
+        font-size: 19px;
+      }
+
+      .contagem {
+        font-size: 9px;
+      }
+
+      .semana {
+        font-size: 11px;
+      }
+
+      .respostas {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 3px;
+      }
+
+      .nome-completo {
+        display: none;
+      }
+
+      .resposta .ponto {
+        display: none;
+      }
+
+      .iniciais {
+        display: block;
+        width: 100%;
+        text-align: center;
+        border-radius: 3px;
+        font-size: 11px;
+        font-weight: bold;
+        color: #fff;
+      }
+
+      .iniciais.pendente,
+      .iniciais.talvez {
+        color: #354239;
+      }
+
+      .voto-mobile {
+        display: block;
+        text-align: center;
+        font-size: 10px;
+        padding: 4px 0;
+        border: 1px solid #cdd2ce;
+        border-radius: 4px;
+        background: #fffefa;
+      }
+
+      .voto select {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        height: 100%;
+      }
+
+      .legenda-nomes {
+        display: block;
+        font-size: 11px;
+        color: #68786d;
+      }
+
+      .identificacao {
+        width: 100%;
+      }
+
+      .legenda {
+        font-size: 11px;
+        gap: 8px 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main>
+
+    <header>
+      <div>
+        <p class="subtitulo">13 a 25 de dezembro de 2026</p>
+
+        <h1>Agenda de dezembro</h1>
+
+        <p class="subtitulo">
+          Vamos encontrar um dia em que os quatro possam se reunir.
+        </p>
+      </div>
+
+      <div class="identificacao">
+        <label for="participante">Você é quem?</label>
+
+        <select id="participante">
+          <option value="">Selecione seu nome</option>
+          <option>Juliane</option>
+          <option>Lorrany</option>
+          <option>Nicoly</option>
+          <option>Felipe</option>
+        </select>
+      </div>
+    </header>
+
+    <section class="painel">
+
+      <h2>Dezembro 2026</h2>
+
+      <div class="legenda">
+
+        <div class="legenda-item">
+          <span class="ponto sim"></span> Posso
+        </div>
+
+        <div class="legenda-item">
+          <span class="ponto nao"></span> Não posso
+        </div>
+
+        <div class="legenda-item">
+          <span class="ponto talvez"></span> Talvez
+        </div>
+
+        <div class="legenda-item">
+          <span class="ponto pendente"></span> Sem resposta
+        </div>
+
+      </div>
+
+      <p class="legenda-nomes">
+        J — Juliane · L — Lorrany · N — Nicoly · F — Felipe
+      </p>
+
+      <div class="calendario" id="calendario"></div>
+
+    </section>
+
+    <section class="resultado">
+      <h2>Melhores datas</h2>
+      <p id="melhores-datas" role="status">
+        Aguardando as primeiras respostas.
+      </p>
+    </section>
+
+  </main>
+
+  
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+    const URL_SUPABASE = "https://abqejhlkbxfzmnoawbxi.supabase.co";
+
+    const CHAVE_SUPABASE = "sb_publishable_4GLUnitFJJGb7J5irKtITg_5OIpEglo";
+
+    const banco = window.supabase.createClient(
+        URL_SUPABASE,
+        CHAVE_SUPABASE,
+        {
+            auth: {
+                persistSession: false,
+                autoRefreshToken: false,
+                detectSessionInUrl: false
+            }
+        }
+    );
+
+    const nomes = ["Juliane", "Lorrany", "Nicoly", "Felipe"];
+
+    const semanas = [
+        "Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"
+    ];
+
+    const status = {
+        sim: "Posso",
+        nao: "Não posso",
+        talvez: "Talvez",
+        pendente: "Sem resposta"
+    };
+
+    const simbolos = {
+        sim: "✓",
+        nao: "✕",
+        talvez: "?",
+        pendente: "Votar"
+    };
+
+    const calendario = document.querySelector("#calendario");
+    const participante = document.querySelector("#participante");
+    const melhoresDatas = document.querySelector("#melhores-datas");
+
+    const indicador = document.createElement("p");
+
+    indicador.className = "subtitulo";
+    indicador.setAttribute("role", "status");
+    indicador.style.margin = "0 0 16px";
+
+    document.querySelector("header").after(indicador);
+
+    let votos = {};
+    let conectado = false;
+    let salvando = false;
+    let consultando = false;
+    let revisao = 0;
+
+    function obterResposta(dia, nome) {
+        return votos[dia]?.[nome] || "pendente";
+    }
+
+    // CONSULTAR AS RESPOSTAS NO BANCO DE DADOS
+
+    async function carregarVotos() {
+
+        if (salvando || consultando) return;
+
+        consultando = true;
+        const revisaoAtual = revisao;
+
+        try {
+
+            const { data, error } = await banco
+                .from("disponibilidades")
+                .select("dia,nome,resposta")
+                .order("dia")
+                .order("nome");
+
+            if (revisaoAtual !== revisao) return;
+
+            if (error) throw error;
+
+            const novosVotos = {};
+
+            data.forEach(registro => {
+
+                if (!novosVotos[registro.dia]) {
+                    novosVotos[registro.dia] = {};
+                }
+
+                novosVotos[registro.dia][registro.nome] =
+                    registro.resposta;
+            });
+
+            const mudou =
+                JSON.stringify(votos) !== JSON.stringify(novosVotos);
+
+            const conexaoAnterior = conectado;
+
+            votos = novosVotos;
+            conectado = true;
+
+            indicador.textContent =
+                "● Conectado — Respostas sincronizadas";
+
+            if (mudou || !conexaoAnterior) {
+                atualizarCalendario();
+            }
+
+        } catch (error) {
+
+            if (revisaoAtual !== revisao) return;
+
+            conectado = false;
+
+            indicador.textContent =
+                "Sem conexão. Tentando conectar novamente...";
+
+            console.error(error);
+
+            atualizarCalendario();
+
+        } finally {
+
+            consultando = false;
+
+        }
+    }
+
+    // SALVAR UMA RESPOSTA
+
+    async function salvarResposta(dia, resposta) {
+
+        const nome = participante.value;
+
+        if (!nome || !conectado || salvando) return;
+
+        salvando = true;
+        revisao++;
+
+        indicador.textContent = "Salvando resposta...";
+
+        atualizarCalendario();
+
+        try {
+
+            const { error } = await banco
+                .from("disponibilidades")
+                .upsert(
+                    {
+                        dia: dia,
+                        nome: nome,
+                        resposta: resposta
+                    },
+                    {
+                        onConflict: "dia,nome"
+                    }
+                );
+
+            if (error) throw error;
+
+            if (!votos[dia]) {
+                votos[dia] = {};
+            }
+
+            votos[dia][nome] = resposta;
+
+            indicador.textContent =
+                "● Resposta salva com sucesso";
+
+        } catch (error) {
+
+            indicador.textContent =
+                "Não foi possível salvar. Tente novamente.";
+
+            console.error(error);
+
+            alert("Erro ao salvar a resposta. Tente novamente.");
+
+        } finally {
+
+            salvando = false;
+
+            atualizarCalendario();
+
+            carregarVotos();
+        }
+    }
+
+    // CONSTRUIR O CALENDÁRIO
+
+    function atualizarCalendario() {
+
+        calendario.innerHTML = "";
+
+        semanas.forEach(semana => {
+
+            calendario.innerHTML += `
+                <div class="semana">${semana}</div>
+            `;
+
+        });
+
+        const primeiroDia = new Date(2026, 11, 13).getDay();
+
+        for (let i = 0; i < primeiroDia; i++) {
+
+            calendario.innerHTML += "<div></div>";
+
+        }
+
+        for (let dia = 13; dia <= 25; dia++) {
+
+            const respostas = nomes.map(nome =>
+                obterResposta(dia, nome)
+            );
+
+            const podem = respostas.filter(
+                resposta => resposta === "sim"
+            ).length;
+
+            const respondidas = respostas.filter(
+                resposta => resposta !== "pendente"
+            ).length;
+
+            let destaque = "";
+
+            if (podem === 4) {
+                destaque = "confirmado";
+            } else if (podem > 0 && podem === respondidas) {
+                destaque = "parcial";
+            }
+
+            const meuVoto = obterResposta(
+                dia,
+                participante.value
+            );
+
+            const pessoas = nomes.map(nome => {
+
+                const resposta = obterResposta(dia, nome);
+
+                return `
+                    <div class="resposta"
+                         title="${nome} - ${status[resposta]}">
+
+                        <span class="ponto ${resposta}"></span>
+
+                        <span class="nome-completo">
+                            ${nome}
+                        </span>
+
+                        <span class="iniciais ${resposta}">
+                            ${nome[0]}
+                        </span>
+
+                    </div>
+                `;
+
+            }).join("");
+
+            calendario.innerHTML += `
+
+                <div class="dia ${destaque}">
+
+                    <div class="cabecalho-dia">
+
+                        <span class="numero">${dia}</span>
+
+                        <span class="contagem">${podem}/4</span>
+
+                    </div>
+
+                    <div class="respostas">
+                        ${pessoas}
+                    </div>
+
+                    <div class="voto">
+
+                        <span class="voto-mobile">
+                            ${simbolos[meuVoto]}
+                        </span>
+
+                        <select
+                            aria-label="Sua disponibilidade no dia ${dia}"
+                            onchange="salvarResposta(${dia}, this.value)"
+                            ${participante.value && conectado && !salvando
+                                ? "" : "disabled"}>
+
+                            <option value="pendente"
+                                ${meuVoto === "pendente" ? "selected" : ""}>
+                                Escolher
+                            </option>
+
+                            <option value="sim"
+                                ${meuVoto === "sim" ? "selected" : ""}>
+                                Posso
+                            </option>
+
+                            <option value="nao"
+                                ${meuVoto === "nao" ? "selected" : ""}>
+                                Não posso
+                            </option>
+
+                            <option value="talvez"
+                                ${meuVoto === "talvez" ? "selected" : ""}>
+                                Talvez
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+            `;
+        }
+
+        atualizarMelhoresDatas();
+    }
+
+    // IDENTIFICAR AS MELHORES DATAS
+
+    function atualizarMelhoresDatas() {
+
+        let maiorQuantidade = 0;
+        let melhores = [];
+
+        for (let dia = 13; dia <= 25; dia++) {
+
+            const podem = nomes.filter(
+                nome => obterResposta(dia, nome) === "sim"
+            ).length;
+
+            if (podem > maiorQuantidade) {
+
+                maiorQuantidade = podem;
+                melhores = [dia];
+
+            } else if (
+                podem === maiorQuantidade && podem > 0
+            ) {
+
+                melhores.push(dia);
+            }
+        }
+
+        if (maiorQuantidade === 0) {
+
+            melhoresDatas.textContent =
+                "Nenhuma disponibilidade confirmada até o momento.";
+
+        } else {
+
+            melhoresDatas.textContent =
+                melhores.join(", ") + " de dezembro — " +
+                maiorQuantidade + " de 4 pessoas podem.";
+
+        }
+    }
+
+    participante.addEventListener(
+        "change",
+        atualizarCalendario
+    );
+
+    indicador.textContent = "Conectando ao banco de dados...";
+
+    atualizarCalendario();
+
+    carregarVotos();
+
+    // ATUALIZAR AS RESPOSTAS A CADA 5 SEGUNDOS
+
+    setInterval(carregarVotos, 5000);
+
+</script>
+
+</body>
+</html>
+
